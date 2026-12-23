@@ -15,7 +15,7 @@ fs.mkdirSync(uploadsDir, { recursive: true });
 initDatabase();
 
 app.use(express.json());
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.static(__dirname));
 app.use('/uploads', express.static(uploadsDir));
 
 // Configure multer to store uploaded photos inside /uploads
