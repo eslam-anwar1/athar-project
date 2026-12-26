@@ -11,87 +11,99 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet" />
 
   <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    body {
-      font-family: 'Cairo', sans-serif;
-      background-color: #F8F9FA;
-      color: #1F2937;
-    }
-    .font-mono-code {
-      font-family: 'IBM Plex Mono', monospace;
-      direction: ltr;
-      display: inline-block;
-    }
-  </style>
+  <link rel="stylesheet" href="/style.css" />
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- Top Bar -->
-  <div class="bg-[#0F4C5C] text-white py-3 px-4 shadow-sm">
-    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+  <!-- Calm Top Bar -->
+  <header class="bg-white border-b border-slate-200 py-3 px-4">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-white text-[#0F4C5C] flex items-center justify-center font-extrabold text-lg">
+        <a href="/index.html" class="w-10 h-10 rounded-xl bg-[#0F4C5C] text-white flex items-center justify-center font-extrabold text-lg">
           أثر
-        </div>
+        </a>
         <div>
-          <h1 class="text-lg sm:text-xl font-extrabold">لوحة المستشفى والمراجعة البشرية للتطابقات</h1>
-          <p class="text-xs text-white/80">مقارنة بلاغات العائلات مع حالات مجهولي الهوية في مستشفيات غزة</p>
+          <h1 class="text-base sm:text-lg font-extrabold text-[#0F4C5C]">لوحة المستشفى والمراجعة البشرية</h1>
+          <p class="text-xs text-slate-500">مقارنة بلاغات العائلات مع حالات مجهولي الهوية واعتماد لمّ الشمل</p>
         </div>
       </div>
 
-      <a href="/index.html" class="bg-[#E09F3E] hover:bg-amber-600 text-white font-bold px-4 py-2 rounded-xl text-sm transition">
-        → العودة إلى البوابة العامة
-      </a>
-    </div>
-  </div>
-
-  <!-- Stats Summary -->
-  <section class="max-w-7xl w-full mx-auto px-4 mt-6">
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-      <div class="bg-white border border-amber-200 rounded-2xl p-4 flex items-center justify-between shadow-sm">
-        <div>
-          <div class="text-xs text-gray-500 font-bold">تطابقات بانتظار المراجعة</div>
-          <div id="adminPendingCount" class="text-3xl font-extrabold text-[#E09F3E] mt-1">0</div>
-        </div>
-        <span class="text-2xl">⏳</span>
-      </div>
-
-      <div class="bg-white border border-emerald-200 rounded-2xl p-4 flex items-center justify-between shadow-sm">
-        <div>
-          <div class="text-xs text-gray-500 font-bold">حالات تم لمّ شملها</div>
-          <div id="adminReunitedCount" class="text-3xl font-extrabold text-[#1B4332] mt-1">0</div>
-        </div>
-        <span class="text-2xl">🤝</span>
-      </div>
-
-      <div class="bg-white border border-gray-200 rounded-2xl p-4 flex items-center justify-between shadow-sm">
-        <div>
-          <div class="text-xs text-gray-500 font-bold">إجمالي بلاغات النظام</div>
-          <div id="adminTotalReports" class="text-3xl font-extrabold text-[#0F4C5C] mt-1">0</div>
-        </div>
-        <span class="text-2xl">📋</span>
+      <div class="flex flex-wrap items-center gap-2">
+        <a href="/index.html" class="btn-outline px-3.5 py-2 rounded-xl text-xs font-bold">الرئيسية</a>
+        <a href="/portal.html" class="btn-outline px-3.5 py-2 rounded-xl text-xs font-bold">البوابة العامة</a>
+        <button id="adminLogoutBtn" type="button" class="hidden btn-outline px-3.5 py-2 rounded-xl text-xs font-bold">تسجيل الخروج</button>
       </div>
     </div>
-  </section>
+  </header>
 
-  <!-- Notification Banner -->
-  <div id="adminActionBanner" class="hidden max-w-7xl w-full mx-auto px-4 mt-4">
-    <div class="bg-emerald-50 border-2 border-[#1B4332] text-[#1B4332] rounded-2xl p-4 font-bold text-sm flex items-center justify-between">
-      <span id="adminActionText"></span>
-      <button id="closeAdminBannerBtn" type="button" class="text-lg font-extrabold">✕</button>
-    </div>
-  </div>
+  <main class="max-w-6xl w-full mx-auto px-4 py-8 flex-1">
 
-  <!-- Side-by-Side Split View Matches -->
-  <main class="max-w-7xl w-full mx-auto px-4 py-6 flex-1">
-    <div class="flex items-center justify-between mb-4">
-      <h2 class="text-lg font-extrabold text-[#0F4C5C]">مقارنة التطابقات المرشحة (Split View)</h2>
-      <button id="refreshMatchesBtn" type="button" class="bg-white border border-gray-300 hover:bg-gray-50 text-[#0F4C5C] font-bold px-3.5 py-2 rounded-xl text-xs transition">
-        🔄 تحديث القائمة
-      </button>
-    </div>
+    <!-- Admin Login Gate -->
+    <section id="adminLoginGate" class="hidden max-w-md mx-auto calm-card p-6 mt-6">
+      <h2 class="text-lg font-extrabold text-[#0F4C5C] mb-1">تسجيل دخول طاقم المستشفى</h2>
+      <p class="text-xs text-slate-500 mb-4">هذه اللوحة محمية للتحقق البشري من تطابقات لمّ الشمل فقط.</p>
 
-    <div id="adminMatchesContainer" class="space-y-6"></div>
+      <form id="adminLoginForm" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">بريد الطاقم الطبي</label>
+          <input name="email_or_phone" type="text" required placeholder="admin@athar.ps" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">كلمة المرور</label>
+          <input name="password" type="password" required placeholder="••••••" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+        </div>
+        <div id="adminLoginError" class="hidden text-xs text-red-700 bg-red-50 border border-red-200 rounded-xl p-2"></div>
+        <button type="submit" class="w-full btn-primary font-bold py-2.5 rounded-xl text-sm">دخول لوحة المراجعة</button>
+      </form>
+
+      <div class="mt-4 text-[11px] text-slate-500 bg-slate-50 border border-slate-200 rounded-xl p-3">
+        بيانات المراجع التجريبية: <span class="font-mono-code font-bold text-slate-700">admin@athar.ps</span> / <span class="font-mono-code font-bold text-slate-700">admin123</span>
+      </div>
+    </section>
+
+    <!-- Protected Admin Dashboard Content -->
+    <section id="adminDashboardContent" class="hidden space-y-6">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="calm-card p-4 flex items-center justify-between">
+          <div>
+            <div class="text-xs text-slate-500 font-bold">تطابقات بانتظار المراجعة</div>
+            <div id="adminPendingCount" class="text-2xl font-extrabold text-[#0F4C5C] mt-1">0</div>
+          </div>
+          <span class="text-xl">⏳</span>
+        </div>
+
+        <div class="calm-card p-4 flex items-center justify-between">
+          <div>
+            <div class="text-xs text-slate-500 font-bold">حالات تم لمّ شملها</div>
+            <div id="adminReunitedCount" class="text-2xl font-extrabold text-emerald-700 mt-1">0</div>
+          </div>
+          <span class="text-xl">🤝</span>
+        </div>
+
+        <div class="calm-card p-4 flex items-center justify-between">
+          <div>
+            <div class="text-xs text-slate-500 font-bold">إجمالي بلاغات النظام</div>
+            <div id="adminTotalReports" class="text-2xl font-extrabold text-slate-800 mt-1">0</div>
+          </div>
+          <span class="text-xl">📋</span>
+        </div>
+      </div>
+
+      <div id="adminActionBanner" class="hidden calm-card bg-emerald-50 border-emerald-200 text-emerald-900 p-4 font-bold text-sm flex items-center justify-between">
+        <span id="adminActionText"></span>
+        <button id="closeAdminBannerBtn" type="button" class="text-lg font-extrabold">✕</button>
+      </div>
+
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-extrabold text-[#0F4C5C]">مقارنة التطابقات المرشحة (Split View)</h2>
+        <button id="refreshMatchesBtn" type="button" class="btn-outline font-bold px-3.5 py-2 rounded-xl text-xs">
+          🔄 تحديث القائمة
+        </button>
+      </div>
+
+      <div id="adminMatchesContainer" class="space-y-5"></div>
+    </section>
+
   </main>
 
   <script src="/app.js"></script>

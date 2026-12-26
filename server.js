@@ -1,11 +1,13 @@
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 const express = require('express');
 const multer = require('multer');
-const { db, initDatabase } = require('./database');
+const { db, initDatabase, hashPassword } = require('./database');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+const AUTH_SECRET = process.env.AUTH_SECRET || 'athar-gaza-simple-secret-2026';
 const uploadsDir = path.join(__dirname, 'uploads');
 
 // Ensure uploads directory exists on fresh cloud or desktop clones
@@ -25,6 +27,68 @@ const storage = multer.diskStorage({
 });
 const upload = multer({ storage });
 
+// Verifies a plain password against a stored salt:sha256 hash
+function verifyPassword(password, storedHash) {
+  const [salt, originalHex] = String(storedHash || '').split(':');
+  if (!salt || !originalHex) return false;
+  const candidateHex = crypto.createHash('sha256').update(salt + ':' + password).digest('hex');
+  return crypto.timingSafeEqual(Buffer.from(candidateHex, 'hex'), Buffer.from(originalHex, 'hex'));
+}
+
+// Creates a signed session token for an authenticated user
+function createToken(user) {
+  const payload = Buffer.from(JSON.stringify({
+    id: user.id,
+    full_name: user.full_name,
+    email_or_phone: user.email_or_phone,
+    role: user.role
+  })).toString('base64url');
+  const sig = crypto.createHmac('sha256', AUTH_SECRET).update(payload).digest('base64url');
+  return `${payload}.${sig}`;
+}
+
+// Reads and verifies the athar_token cookie from request headers
+function readToken(req) {
+  const cookieHeader = req.headers.cookie || '';
+  const match = cookieHeader.split(';').map((c) => c.trim()).find((c) => c.startsWith('athar_token='));
+  if (!match) return null;
+
+  const token = decodeURIComponent(match.slice('athar_token='.length));
+  const [payload, sig] = token.split('.');
+  if (!payload || !sig) return null;
+
+  const expectedSig = crypto.createHmac('sha256', AUTH_SECRET).update(payload).digest('base64url');
+  if (sig !== expectedSig) return null;
+
+  try {
+    return JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
+  } catch {
+    return null;
+  }
+}
+
+// Attaches the logged-in user (or null for guests) to every request
+function attachUser(req, res, next) {
+  req.user = readToken(req);
+  next();
+}
+
+// Blocks unauthenticated requests from protected endpoints
+function requireAuth(req, res, next) {
+  if (!req.user) {
+    return res.status(401).json({ error: 'يرجى تسجيل الدخول أولاً لإتمام هذه العملية.' });
+  }
+  next();
+}
+
+// Restricts hospital review actions to admin accounts only
+function requireAdmin(req, res, next) {
+  if (!req.user || req.user.role !== 'admin') {
+    return res.status(403).json({ error: 'هذه الصلاحية مخصصة لطاقم المستشفى فقط.' });
+  }
+  next();
+}
+
 // Masks middle digits of an ID or document number like 40•••••19
 function maskNumber(rawNumber) {
   const clean = String(rawNumber || '').trim();
@@ -32,7 +96,63 @@ function maskNumber(rawNumber) {
   return clean.slice(0, 2) + '•••••' + clean.slice(-2);
 }
 
-// Returns live summary counters for the header and admin dashboard
+// Registers a new user account and sets the login cookie
+function registerHandler(req, res) {
+  const fullName = String(req.body.full_name || '').trim();
+  const emailOrPhone = String(req.body.email_or_phone || '').trim();
+  const password = String(req.body.password || '');
+
+  if (!fullName || !emailOrPhone || password.length < 4) {
+    return res.status(400).json({ error: 'يرجى إدخال الاسم والبريد/الهاتف وكلمة مرور (4 أحرف على الأقل).' });
+  }
+
+  const existing = db.prepare('SELECT id FROM users WHERE email_or_phone = ?').get(emailOrPhone);
+  if (existing) {
+    return res.status(400).json({ error: 'هذا البريد أو رقم الهاتف مسجل مسبقاً.' });
+  }
+
+  const result = db.prepare(`
+    INSERT INTO users (full_name, email_or_phone, password_hash, role)
+    VALUES (?, ?, ?, 'user')
+  `).run(fullName, emailOrPhone, hashPassword(password));
+
+  const user = { id: Number(result.lastInsertRowid), full_name: fullName, email_or_phone: emailOrPhone, role: 'user' };
+  res.setHeader('Set-Cookie', `athar_token=${encodeURIComponent(createToken(user))}; HttpOnly; Path=/; SameSite=Lax`);
+  res.json({ success: true, user });
+}
+
+// Authenticates an existing user or hospital admin and sets the login cookie
+function loginHandler(req, res) {
+  const emailOrPhone = String(req.body.email_or_phone || '').trim();
+  const password = String(req.body.password || '');
+
+  const userRow = db.prepare('SELECT * FROM users WHERE email_or_phone = ?').get(emailOrPhone);
+  if (!userRow || !verifyPassword(password, userRow.password_hash)) {
+    return res.status(401).json({ error: 'بيانات الدخول غير صحيحة.' });
+  }
+
+  const user = {
+    id: userRow.id,
+    full_name: userRow.full_name,
+    email_or_phone: userRow.email_or_phone,
+    role: userRow.role
+  };
+  res.setHeader('Set-Cookie', `athar_token=${encodeURIComponent(createToken(user))}; HttpOnly; Path=/; SameSite=Lax`);
+  res.json({ success: true, user });
+}
+
+// Logs out the current user by clearing the session cookie
+function logoutHandler(req, res) {
+  res.setHeader('Set-Cookie', 'athar_token=; HttpOnly; Path=/; Max-Age=0; SameSite=Lax');
+  res.json({ success: true });
+}
+
+// Returns the currently logged-in user or null for guests
+function meHandler(req, res) {
+  res.json({ user: req.user || null });
+}
+
+// Returns live summary counters for the landing page, portal, and admin dashboard
 function getStatsHandler(req, res) {
   const totalReports = db.prepare('SELECT COUNT(*) AS c FROM person_reports').get().c;
   const missingCount = db.prepare("SELECT COUNT(*) AS c FROM person_reports WHERE status = 'Missing'").get().c;
@@ -72,6 +192,13 @@ function getReportsHandler(req, res) {
   res.json(reports);
 }
 
+// Returns all reports and documents submitted by the logged-in user
+function getMyReportsHandler(req, res) {
+  const reports = db.prepare('SELECT * FROM person_reports WHERE user_id = ? ORDER BY id DESC').all(req.user.id);
+  const documents = db.prepare('SELECT * FROM documents WHERE user_id = ? ORDER BY id DESC').all(req.user.id);
+  res.json({ reports, documents });
+}
+
 // Returns a single report with its sighting timeline updates
 function getReportByIdHandler(req, res) {
   const report = db.prepare('SELECT * FROM person_reports WHERE id = ?').get(req.params.id);
@@ -81,7 +208,7 @@ function getReportByIdHandler(req, res) {
   res.json({ report, updates });
 }
 
-// Saves a new missing or found person report with optional uploaded photo
+// Saves a new missing or found person report linked to the logged-in user
 function createReportHandler(req, res) {
   const body = req.body;
   const photoPath = req.file ? `/uploads/${req.file.filename}` : null;
@@ -90,9 +217,10 @@ function createReportHandler(req, res) {
 
   const result = db.prepare(`
     INSERT INTO person_reports
-    (report_type, full_name, age, governorate, location_details, kinship, relative_name, relative_phone, description, photo_path, status, privacy_blur)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    (user_id, report_type, full_name, age, governorate, location_details, kinship, relative_name, relative_phone, description, photo_path, status, privacy_blur)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `).run(
+    req.user.id,
     body.report_type || 'missing',
     body.full_name,
     Number(body.age) || 0,
@@ -115,13 +243,13 @@ function createReportHandler(req, res) {
   });
 }
 
-// Adds a new sighting update to a specific report's timeline
+// Adds a new sighting update to a report timeline by a logged-in user
 function addReportUpdateHandler(req, res) {
   const { update_text, location, reported_by } = req.body;
   db.prepare(`
-    INSERT INTO report_updates (report_id, update_text, location, reported_by)
-    VALUES (?, ?, ?, ?)
-  `).run(req.params.id, update_text, location, reported_by || 'متطوع');
+    INSERT INTO report_updates (report_id, user_id, update_text, location, reported_by)
+    VALUES (?, ?, ?, ?, ?)
+  `).run(req.params.id, req.user.id, update_text, location, reported_by || req.user.full_name);
 
   res.json({ success: true });
 }
@@ -153,15 +281,15 @@ function getDocumentsHandler(req, res) {
   res.json(docs);
 }
 
-// Saves a newly found document after automatically masking its digits
+// Saves a newly found document linked to the logged-in user with masked digits
 function createDocumentHandler(req, res) {
   const { doc_type, holder_name, doc_number, governorate, found_location, contact_info } = req.body;
   const masked = maskNumber(doc_number);
 
   const result = db.prepare(`
-    INSERT INTO documents (doc_type, holder_name, masked_number, governorate, found_location, contact_info)
-    VALUES (?, ?, ?, ?, ?, ?)
-  `).run(doc_type, holder_name, masked, governorate, found_location, contact_info);
+    INSERT INTO documents (user_id, doc_type, holder_name, masked_number, governorate, found_location, contact_info)
+    VALUES (?, ?, ?, ?, ?, ?, ?)
+  `).run(req.user.id, doc_type, holder_name, masked, governorate, found_location, contact_info);
 
   const doc = db.prepare('SELECT * FROM documents WHERE id = ?').get(result.lastInsertRowid);
   res.json({ success: true, document: doc });
@@ -201,9 +329,9 @@ function decideMatchHandler(req, res) {
       match.hospital_report_id
     );
     db.prepare(`
-      INSERT INTO report_updates (report_id, update_text, location, reported_by)
-      VALUES (?, ?, ?, ?)
-    `).run(match.family_report_id, 'تم تأكيد التطابق رسمياً وإشعار العائلة للمّ الشمل.', 'لوحة المستشفى والمراجعة', 'المراجع البشري');
+      INSERT INTO report_updates (report_id, user_id, update_text, location, reported_by)
+      VALUES (?, ?, ?, ?, ?)
+    `).run(match.family_report_id, req.user.id, 'تم تأكيد التطابق رسمياً وإشعار العائلة للمّ الشمل.', 'لوحة المستشفى والمراجعة', req.user.full_name);
 
     return res.json({ success: true, message: 'تم تأكيد التطابق وتحديث الحالة إلى (تم لمّ الشمل) وإشعار العائلة فوراً.' });
   }
@@ -239,9 +367,8 @@ function chatHandler(req, res) {
     });
   }
 
-  // Otherwise search person_reports directly in SQLite by name or description
   const found = db.prepare(`
-    SELECT id, full_name, governorate, status, kinship, relative_name
+    SELECT id, full_name, governorate, status
     FROM person_reports
     WHERE full_name LIKE ? OR description LIKE ? OR governorate LIKE ?
     LIMIT 4
@@ -255,22 +382,36 @@ function chatHandler(req, res) {
   }
 
   res.json({
-    reply: `لم أجد نتائج مطابقة للاسم "${text}" في السجلات الحالية. يمكنك فتح "أبلغ عن مفقود / موجود" لتسجيل البلاغ فوراً، أو استخدام أزرار الدعم النفسي بالأعلى.`
+    reply: `لم أجد نتائج مطابقة للاسم "${text}" في السجلات الحالية. يمكنك تسجيل الدخول وفتح "أبلغ عن مفقود" لتسجيل البلاغ، أو استخدام أزرار الدعم النفسي بالأعلى.`
   });
 }
 
-// Register Express API routes
+// Attach user session to all requests
+app.use(attachUser);
+
+// Auth routes
+app.post('/api/auth/register', registerHandler);
+app.post('/api/auth/login', loginHandler);
+app.post('/api/auth/logout', logoutHandler);
+app.get('/api/auth/me', meHandler);
+
+// Public read & search routes
 app.get('/api/stats', getStatsHandler);
 app.get('/api/reports', getReportsHandler);
 app.get('/api/reports/:id', getReportByIdHandler);
-app.post('/api/reports', upload.single('photo'), createReportHandler);
-app.post('/api/reports/:id/updates', addReportUpdateHandler);
 app.post('/api/search-image', upload.single('image'), searchImageHandler);
 app.get('/api/documents', getDocumentsHandler);
-app.post('/api/documents', createDocumentHandler);
-app.get('/api/matches', getMatchesHandler);
-app.post('/api/matches/:id/decide', decideMatchHandler);
 app.post('/api/chat', chatHandler);
+
+// Protected user routes (require login)
+app.get('/api/my-reports', requireAuth, getMyReportsHandler);
+app.post('/api/reports', requireAuth, upload.single('photo'), createReportHandler);
+app.post('/api/reports/:id/updates', requireAuth, addReportUpdateHandler);
+app.post('/api/documents', requireAuth, createDocumentHandler);
+
+// Protected hospital admin routes
+app.get('/api/matches', requireAdmin, getMatchesHandler);
+app.post('/api/matches/:id/decide', requireAdmin, decideMatchHandler);
 
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`Athar (أثر) server running on port ${PORT} (http://localhost:${PORT})`);

@@ -4,502 +4,177 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0F4C5C" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>أثر (Athar) | منصة البحث عن المفقودين ولمّ الشمل في غزة</title>
 
-  <!-- Inline PWA Manifest to keep exact 6-file structure -->
-  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22%D8%A3%D8%AB%D8%B1%20%7C%20Athar%20Gaza%22%2C%22short_name%22%3A%22%D8%A3%D8%AB%D8%B1%22%2C%22start_url%22%3A%22/%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23F8F9FA%22%2C%22theme_color%22%3A%22%230F4C5C%22%7D" />
-
-  <!-- Arabic & Mono Fonts -->
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22%D8%A3%D8%AB%D8%B1%20%7C%20Athar%20Gaza%22%2C%22short_name%22%3A%22%D8%A3%D8%AB%D8%B1%22%2C%22start_url%22%3A%22/%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23F8FAFC%22%2C%22theme_color%22%3A%22%230F4C5C%22%7D" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet" />
 
-  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            tealDeep: '#0F4C5C',
-            goldWarm: '#E09F3E',
-            coralUrgent: '#D62828',
-            emeraldSafe: '#1B4332',
-            offWhite: '#F8F9FA'
-          },
-          fontFamily: {
-            sans: ['Cairo', 'sans-serif'],
-            mono: ['IBM Plex Mono', 'monospace']
-          }
-        }
-      }
-    };
-  </script>
-
-  <style>
-    body {
-      font-family: 'Cairo', sans-serif;
-      background-color: #F8F9FA;
-      color: #1F2937;
-    }
-    .font-mono-code {
-      font-family: 'IBM Plex Mono', monospace;
-      direction: ltr;
-      display: inline-block;
-    }
-    .lite-mode img.case-photo {
-      display: none !important;
-    }
-    .lite-mode .lite-placeholder {
-      display: flex !important;
-    }
-    .blurred-photo {
-      filter: blur(14px);
-      transform: scale(1.06);
-      transition: filter 0.25s ease;
-    }
-    .gaza-pin {
-      cursor: pointer;
-      transition: transform 0.2s ease;
-    }
-    .gaza-pin:hover {
-      transform: scale(1.08);
-    }
-  </style>
+  <link rel="stylesheet" href="/style.css" />
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- 1. Lite-Mode Bar -->
-  <div class="bg-[#0F4C5C] text-white text-xs sm:text-sm py-2 px-4 border-b border-white/15">
-    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-2">
-        <span class="inline-block w-2.5 h-2.5 rounded-full bg-[#E09F3E]"></span>
-        <span>منصة إنسانية مجانية للبحث عن المفقودين ولمّ الشمل والدعم النفسي — قطاع غزة</span>
-      </div>
+  <!-- Minimalist Top Navigation -->
+  <header class="bg-white border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <button id="liteModeBtn" type="button" class="bg-white/15 hover:bg-white/25 px-3 py-1 rounded-full font-semibold transition flex items-center gap-1.5">
-          <span>⚡ الوضع الخفيف (توفير البيانات):</span>
-          <span id="liteModeStatus" class="text-[#E09F3E]">إيقاف</span>
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 2. Main Header & Live Stats -->
-  <header class="bg-white shadow-sm border-b border-gray-200">
-    <div class="max-w-7xl mx-auto px-4 py-4">
-      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div class="flex items-center gap-3">
-          <div class="w-12 h-12 rounded-xl bg-[#0F4C5C] text-white flex items-center justify-center text-2xl font-extrabold shadow">
-            أثر
-          </div>
-          <div>
-            <h1 class="text-xl sm:text-2xl font-extrabold text-[#0F4C5C]">بوابة أثر — لمّ الشمل في غزة</h1>
-            <p class="text-xs sm:text-sm text-gray-500">ربط بلاغات العائلات بحالات المستشفيات والوثائق المفقودة</p>
-          </div>
+        <div class="w-10 h-10 rounded-xl bg-[#0F4C5C] text-white flex items-center justify-center font-extrabold text-lg">
+          أثر
         </div>
+        <div>
+          <div class="font-extrabold text-[#0F4C5C] text-lg">منصة أثر (Athar)</div>
+          <div class="text-xs text-slate-500">لمّ شمل العائلات والوثائق المفقودة في غزة</div>
+        </div>
+      </div>
 
-        <div class="flex flex-wrap items-center gap-2.5">
-          <button id="openReportModalBtn" type="button" class="bg-[#D62828] hover:bg-red-700 text-white font-bold px-4 py-2.5 rounded-xl shadow-sm transition text-sm">
-            + أبلغ عن مفقود / موجود
+      <nav class="flex flex-wrap items-center gap-2.5">
+        <a href="/portal.html" class="btn-outline px-4 py-2 rounded-xl text-sm font-bold">دخول البوابة</a>
+        <a href="/admin.html" class="btn-outline px-4 py-2 rounded-xl text-sm font-bold">لوحة المستشفى</a>
+        <span id="userBadge" class="hidden text-xs font-bold text-[#0F4C5C] bg-slate-100 border border-slate-200 px-3 py-2 rounded-xl"></span>
+        <button id="openAuthBtn" type="button" class="btn-primary px-4 py-2 rounded-xl text-sm font-bold">
+          تسجيل الدخول / إنشاء حساب
+        </button>
+        <button id="logoutBtn" type="button" class="hidden btn-outline px-3 py-2 rounded-xl text-xs font-bold">
+          خروج
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <main class="flex-1">
+    <section class="max-w-6xl mx-auto px-4 py-12 sm:py-16">
+      <div class="calm-card p-7 sm:p-12 text-center max-w-4xl mx-auto">
+        <span class="inline-block bg-slate-100 text-[#0F4C5C] border border-slate-200 text-xs font-bold px-3.5 py-1 rounded-full mb-4">
+          منصة إنسانية خفيفة — تعمل حتى مع ضعف الإنترنت
+        </span>
+        <h1 class="text-2xl sm:text-4xl font-extrabold text-slate-800 leading-snug">
+          أمل هادئ يجمع العائلات المفقودة في غزة
+        </h1>
+        <p class="text-sm sm:text-base text-slate-600 mt-4 max-w-2xl mx-auto leading-relaxed">
+          نظام «أثر» يساعد الأهالي والمستشفيات على البحث عن المفقودين، مطابقة الحالات مجهولة الهوية، حفظ الوثائق المفقودة بخصوصية تامة، وتوفير إرشادات الدعم النفسي الأولي.
+        </p>
+
+        <!-- Primary CTA Buttons -->
+        <div class="flex flex-wrap items-center justify-center gap-3 mt-8">
+          <a href="/portal.html" class="btn-primary px-6 py-3 rounded-xl text-sm font-bold">
+            🔍 البحث عن مفقود
+          </a>
+          <button id="heroAuthBtn" type="button" class="btn-outline px-6 py-3 rounded-xl text-sm font-bold">
+            👤 تسجيل الدخول / إنشاء حساب
           </button>
-          <button id="openDocModalBtnHeader" type="button" class="bg-[#E09F3E] hover:bg-amber-600 text-white font-bold px-4 py-2.5 rounded-xl shadow-sm transition text-sm">
-            + مسح وثيقة معثور عليها
-          </button>
-          <a href="/admin.html" class="bg-[#0F4C5C] hover:bg-[#093440] text-white font-bold px-4 py-2.5 rounded-xl shadow-sm transition text-sm">
-            لوحة المستشفى والمراجعة ←
+          <a href="/portal.html" class="btn-outline px-6 py-3 rounded-xl text-sm font-bold">
+            دخول البوابة ←
           </a>
         </div>
       </div>
 
-      <!-- Live Counters -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5">
-        <div class="bg-[#F8F9FA] border border-gray-200 rounded-xl p-3 text-center">
-          <div class="text-xs text-gray-500 font-semibold">إجمالي البلاغات</div>
+      <!-- Live Counters from /api/stats -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-8 max-w-4xl mx-auto">
+        <div class="calm-card p-4 text-center">
+          <div class="text-xs text-slate-500 font-semibold">إجمالي البلاغات</div>
           <div id="statTotal" class="text-2xl font-extrabold text-[#0F4C5C] mt-1">0</div>
         </div>
-        <div class="bg-red-50 border border-red-200 rounded-xl p-3 text-center">
-          <div class="text-xs text-red-700 font-semibold">حالات مفقودة</div>
-          <div id="statMissing" class="text-2xl font-extrabold text-[#D62828] mt-1">0</div>
+        <div class="calm-card p-4 text-center">
+          <div class="text-xs text-slate-500 font-semibold">حالات مفقودة</div>
+          <div id="statMissing" class="text-2xl font-extrabold text-slate-800 mt-1">0</div>
         </div>
-        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-center">
-          <div class="text-xs text-[#1B4332] font-semibold">تم لمّ الشمل</div>
-          <div id="statReunited" class="text-2xl font-extrabold text-[#1B4332] mt-1">0</div>
+        <div class="calm-card p-4 text-center">
+          <div class="text-xs text-slate-500 font-semibold">تم لمّ الشمل</div>
+          <div id="statReunited" class="text-2xl font-extrabold text-emerald-700 mt-1">0</div>
         </div>
-        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-center">
-          <div class="text-xs text-amber-800 font-semibold">وثائق معثور عليها</div>
-          <div id="statDocs" class="text-2xl font-extrabold text-[#E09F3E] mt-1">0</div>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <!-- 3. Smart Search & Photo Match -->
-  <section class="max-w-7xl w-full mx-auto px-4 mt-6">
-    <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 sm:p-5">
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
-        <div class="md:col-span-5">
-          <label for="searchInput" class="sr-only">بحث بالاسم أو رقم الحالة</label>
-          <input id="searchInput" type="text" placeholder="ابحث بالاسم، رقم الحالة، أو الوصف (مثال: أحمد، الشفاء، 40)..."
-            class="w-full border border-gray-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0F4C5C]" />
-        </div>
-        <div class="md:col-span-3">
-          <select id="govFilter" class="w-full border border-gray-300 rounded-xl px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#0F4C5C]">
-            <option value="">كل محافظات غزة</option>
-            <option value="شمال غزة">شمال غزة</option>
-            <option value="غزة">غزة</option>
-            <option value="الوسطى">الوسطى</option>
-            <option value="خانيونس">خانيونس</option>
-            <option value="رفح">رفح</option>
-          </select>
-        </div>
-        <div class="md:col-span-2">
-          <button id="searchBtn" type="button" class="w-full bg-[#0F4C5C] hover:bg-[#093440] text-white font-bold py-2.5 px-4 rounded-xl text-sm transition">
-            🔍 بحث
-          </button>
-        </div>
-        <div class="md:col-span-2">
-          <input id="photoSearchInput" type="file" accept="image/*" class="hidden" />
-          <button id="photoSearchBtn" type="button" class="w-full bg-[#E09F3E] hover:bg-amber-600 text-white font-bold py-2.5 px-3 rounded-xl text-sm transition">
-            📷 بحث بالصورة
-          </button>
+        <div class="calm-card p-4 text-center">
+          <div class="text-xs text-slate-500 font-semibold">وثائق معثور عليها</div>
+          <div id="statDocs" class="text-2xl font-extrabold text-[#0F4C5C] mt-1">0</div>
         </div>
       </div>
 
-      <!-- Photo Search Result & Relative Alert -->
-      <div id="photoMatchAlert" class="hidden mt-4 p-4 rounded-xl bg-emerald-50 border-2 border-[#1B4332]">
-        <div class="flex items-start justify-between gap-3">
-          <div>
-            <h3 class="font-extrabold text-[#1B4332] text-base">تم العثور على تطابق مرئي محتمل!</h3>
-            <div id="photoMatchDetails" class="text-sm text-gray-800 mt-1 space-y-2"></div>
-          </div>
-          <button id="closePhotoAlertBtn" type="button" class="text-gray-500 hover:text-gray-800 font-bold text-lg">✕</button>
+      <!-- 3 Clean Pillars -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mt-10 max-w-5xl mx-auto">
+        <div class="calm-card p-6 space-y-2">
+          <div class="text-xl">🧭</div>
+          <h2 class="font-extrabold text-[#0F4C5C] text-base">البحث والخريطة التفاعلية</h2>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            يمكن لأي زائر تصفح البلاغات، البحث بالاسم أو الصورة، واستعراض الحالات عبر خريطة محافظات غزة الخمس دون قيود.
+          </p>
+        </div>
+
+        <div class="calm-card p-6 space-y-2">
+          <div class="text-xl">🛡️</div>
+          <h2 class="font-extrabold text-[#0F4C5C] text-base">توثيق البلاغات والوثائق</h2>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            يسجّل المستخدمون حساباً مجانياً لإرسال بلاغات المفقودين، إضافة مشاهدات جديدة، أو تسجيل الهويات المعثور عليها وإدارتها في «بلاغاتي».
+          </p>
+        </div>
+
+        <div class="calm-card p-6 space-y-2">
+          <div class="text-xl">🩺</div>
+          <h2 class="font-extrabold text-[#0F4C5C] text-base">الدعم النفسي والمراجعة الطبية</h2>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            مساعد فوري لتهدئة الأهالي والتعامل مع الأطفال التائهين، مع لوحة مخصصة لطاقم المستشفى لاعتماد حالات لمّ الشمل.
+          </p>
         </div>
       </div>
-    </div>
-  </section>
-
-  <!-- 4. Interactive Tabs Navigation -->
-  <main class="max-w-7xl w-full mx-auto px-4 py-6 flex-1">
-    <div class="flex flex-wrap gap-2 border-b border-gray-200 pb-3 mb-6">
-      <button id="tabBtnCases" type="button" class="tab-btn bg-[#0F4C5C] text-white font-bold px-5 py-2.5 rounded-xl text-sm transition">
-        1. حالات المفقودين ومجهولي الهوية
-      </button>
-      <button id="tabBtnMap" type="button" class="tab-btn bg-white text-gray-700 border border-gray-300 hover:bg-gray-50 font-bold px-5 py-2.5 rounded-xl text-sm transition">
-        2. الخريطة التفاعلية لغزة
-      </button>
-      <button id="tabBtnDocs" type="button" class="tab-btn bg-white text-gray-700 border border-gray-300 hover:bg-gray-50 font-bold px-5 py-2.5 rounded-xl text-sm transition">
-        3. الوثائق المفقودة (OCR)
-      </button>
-    </div>
-
-    <!-- TAB 1: Cases Grid -->
-    <section id="tabCases" class="tab-panel">
-      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-        <div class="flex flex-wrap gap-2">
-          <button type="button" data-type-filter="all" class="type-pill bg-[#0F4C5C] text-white px-3.5 py-1.5 rounded-full text-xs font-bold">الكل</button>
-          <button type="button" data-type-filter="missing" class="type-pill bg-white border border-gray-300 text-gray-700 px-3.5 py-1.5 rounded-full text-xs font-bold">بلاغات مفقودين</button>
-          <button type="button" data-type-filter="hospital" class="type-pill bg-white border border-gray-300 text-gray-700 px-3.5 py-1.5 rounded-full text-xs font-bold">مجهولو الهوية (مستشفيات)</button>
-          <button type="button" data-type-filter="reunited" class="type-pill bg-white border border-gray-300 text-gray-700 px-3.5 py-1.5 rounded-full text-xs font-bold">تم لمّ الشمل</button>
-        </div>
-        <span class="text-xs text-gray-500">ملاحظة الخصوصية: صور مجهولي الهوية مموّهة تلقائياً ويمكن إظهارها عند المراجعة</span>
-      </div>
-
-      <div id="reportsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
-    </section>
-
-    <!-- TAB 2: Interactive Gaza SVG Map -->
-    <section id="tabMap" class="tab-panel hidden">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <div class="lg:col-span-5 bg-white rounded-2xl border border-gray-200 p-5 shadow-sm">
-          <h2 class="text-lg font-extrabold text-[#0F4C5C] mb-1">الخريطة التفاعلية لمحافظات غزة الخمس</h2>
-          <p class="text-xs text-gray-500 mb-4">اضغط على أي محافظة لعرض البلاغات والحالات المسجلة فيها</p>
-
-          <svg viewBox="0 0 320 460" class="w-full max-w-xs mx-auto select-none">
-            <!-- Gaza Strip Simplified Shape -->
-            <path d="M180,25 L235,45 L215,120 L195,180 L175,245 L155,320 L130,395 L85,435 L55,395 L90,320 L115,240 L135,165 L155,90 Z"
-              fill="#E6F0F2" stroke="#0F4C5C" stroke-width="3" />
-
-            <!-- North Gaza Pin -->
-            <g class="gaza-pin" data-gov="شمال غزة">
-              <circle cx="195" cy="70" r="22" fill="#0F4C5C" stroke="#E09F3E" stroke-width="3" />
-              <text x="195" y="67" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="bold">شمال</text>
-              <text id="mapCount-شمال غزة" x="195" y="81" text-anchor="middle" fill="#E09F3E" font-size="11" font-weight="bold">0</text>
-            </g>
-
-            <!-- Gaza City Pin -->
-            <g class="gaza-pin" data-gov="غزة">
-              <circle cx="170" cy="145" r="24" fill="#D62828" stroke="#FFFFFF" stroke-width="3" />
-              <text x="170" y="142" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="bold">غزة</text>
-              <text id="mapCount-غزة" x="170" y="157" text-anchor="middle" fill="#FDE68A" font-size="11" font-weight="bold">0</text>
-            </g>
-
-            <!-- Middle Area Pin -->
-            <g class="gaza-pin" data-gov="الوسطى">
-              <circle cx="145" cy="225" r="22" fill="#0F4C5C" stroke="#E09F3E" stroke-width="3" />
-              <text x="145" y="222" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="bold">الوسطى</text>
-              <text id="mapCount-الوسطى" x="145" y="236" text-anchor="middle" fill="#E09F3E" font-size="11" font-weight="bold">0</text>
-            </g>
-
-            <!-- Khan Younis Pin -->
-            <g class="gaza-pin" data-gov="خانيونس">
-              <circle cx="122" cy="310" r="24" fill="#E09F3E" stroke="#0F4C5C" stroke-width="3" />
-              <text x="122" y="307" text-anchor="middle" fill="#0F4C5C" font-size="11" font-weight="bold">خانيونس</text>
-              <text id="mapCount-خانيونس" x="122" y="321" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="bold">0</text>
-            </g>
-
-            <!-- Rafah Pin -->
-            <g class="gaza-pin" data-gov="رفح">
-              <circle cx="95" cy="390" r="22" fill="#1B4332" stroke="#E09F3E" stroke-width="3" />
-              <text x="95" y="387" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="bold">رفح</text>
-              <text id="mapCount-رفح" x="95" y="401" text-anchor="middle" fill="#E09F3E" font-size="11" font-weight="bold">0</text>
-            </g>
-          </svg>
-        </div>
-
-        <div class="lg:col-span-7 bg-white rounded-2xl border border-gray-200 p-5 shadow-sm">
-          <div class="flex items-center justify-between border-b border-gray-200 pb-3 mb-4">
-            <h3 id="mapSelectedTitle" class="text-lg font-extrabold text-[#0F4C5C]">اختر محافظة من الخريطة</h3>
-            <button id="mapShowAllBtn" type="button" class="text-xs font-bold text-[#0F4C5C] underline">عرض كل المحافظات</button>
-          </div>
-          <div id="mapCasesList" class="space-y-3"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 3: Lost Documents (OCR Masked) -->
-    <section id="tabDocs" class="tab-panel hidden">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 bg-white p-4 rounded-2xl border border-gray-200">
-        <div>
-          <h2 class="text-lg font-extrabold text-[#0F4C5C]">سجل الوثائق والهويات المعثور عليها (إخفاء تلقائي للخصوصية)</h2>
-          <p class="text-xs text-gray-500">يتم إخفاء الأرقام الوسطى تلقائياً مثل <span class="font-mono-code font-semibold text-[#0F4C5C]">40•••••19</span> لحماية بيانات المواطنين</p>
-        </div>
-        <button id="openDocModalBtn" type="button" class="bg-[#E09F3E] hover:bg-amber-600 text-white font-bold px-4 py-2.5 rounded-xl text-sm transition">
-          + مسح وثيقة معثور عليها
-        </button>
-      </div>
-
-      <div id="docsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </section>
   </main>
 
-  <!-- MODAL 1: Report Missing / Found Person -->
-  <div id="reportModal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-xl my-8">
-      <div class="flex items-center justify-between border-b pb-3 mb-4">
-        <h3 class="text-lg font-extrabold text-[#0F4C5C]">أبلغ عن مفقود / موجود</h3>
-        <button type="button" data-close-modal="reportModal" class="text-gray-500 hover:text-gray-800 text-xl font-bold">✕</button>
+  <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500">
+    مشروع التخرج — منصة أثر (Athar) للبحث ولمّ الشمل والدعم النفسي في قطاع غزة
+  </footer>
+
+  <!-- Auth Modal (Login / Register) -->
+  <div id="authModal" class="fixed inset-0 bg-slate-900/40 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-6 shadow-lg">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
+        <h3 class="text-base font-extrabold text-[#0F4C5C]">حساب المستخدم — منصة أثر</h3>
+        <button type="button" data-close-modal="authModal" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
       </div>
 
-      <form id="reportForm" class="space-y-3">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-bold mb-1">نوع البلاغ</label>
-            <select name="report_type" required class="w-full border rounded-xl px-3 py-2 text-sm">
-              <option value="missing">مفقود (بلاغ عائلة)</option>
-              <option value="found">شخص موجود (تم العثور عليه)</option>
-              <option value="hospital">حالة مستشفى (مجهول الهوية)</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-bold mb-1">المحافظة</label>
-            <select name="governorate" required class="w-full border rounded-xl px-3 py-2 text-sm">
-              <option value="غزة">غزة</option>
-              <option value="شمال غزة">شمال غزة</option>
-              <option value="الوسطى">الوسطى</option>
-              <option value="خانيونس">خانيونس</option>
-              <option value="رفح">رفح</option>
-            </select>
-          </div>
-        </div>
+      <p id="authNotice" class="hidden text-xs bg-slate-100 text-[#0F4C5C] border border-slate-200 rounded-xl p-2.5 mb-3 font-semibold"></p>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div class="sm:col-span-2">
-            <label class="block text-xs font-bold mb-1">الاسم الكامل (أو وصف الحالة)</label>
-            <input name="full_name" type="text" required placeholder="مثال: سارة محمود خليل" class="w-full border rounded-xl px-3 py-2 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold mb-1">العمر التقريبي</label>
-            <input name="age" type="number" min="0" max="120" required placeholder="مثال: 9" class="w-full border rounded-xl px-3 py-2 text-sm" />
-          </div>
-        </div>
+      <!-- Login / Register Toggle -->
+      <div class="grid grid-cols-2 gap-2 mb-4 bg-slate-100 p-1 rounded-xl">
+        <button id="showLoginTabBtn" type="button" class="bg-white text-[#0F4C5C] font-bold py-2 rounded-lg text-xs shadow-sm">تسجيل الدخول</button>
+        <button id="showRegisterTabBtn" type="button" class="text-slate-600 font-bold py-2 rounded-lg text-xs">إنشاء حساب جديد</button>
+      </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div>
-            <label class="block text-xs font-bold mb-1">صلة القرابة (المُبلّغ)</label>
-            <select name="kinship" required class="w-full border rounded-xl px-3 py-2 text-sm">
-              <option value="أب">أب</option>
-              <option value="أم">أم</option>
-              <option value="أخ">أخ</option>
-              <option value="أخت">أخت</option>
-              <option value="قريب">قريب</option>
-              <option value="طاقم مستشفى">طاقم مستشفى</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-bold mb-1">اسم القريب / المُبلّغ</label>
-            <input name="relative_name" type="text" required placeholder="الاسم الثلاثي" class="w-full border rounded-xl px-3 py-2 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold mb-1">رقم التواصل</label>
-            <input name="relative_phone" type="text" required placeholder="059xxxxxxx" class="w-full border rounded-xl px-3 py-2 text-sm font-mono-code" />
-          </div>
-        </div>
-
+      <!-- Login Form -->
+      <form id="loginForm" class="space-y-3">
         <div>
-          <label class="block text-xs font-bold mb-1">المكان التفصيلي وآخر مشاهدة</label>
-          <input name="location_details" type="text" required placeholder="مثال: محيط مستشفى الشفاء / شارع الجلاء" class="w-full border rounded-xl px-3 py-2 text-sm" />
+          <label class="block text-xs font-bold text-slate-700 mb-1">البريد الإلكتروني أو رقم الهاتف</label>
+          <input name="email_or_phone" type="text" required placeholder="user@athar.ps" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
         </div>
-
         <div>
-          <label class="block text-xs font-bold mb-1">علامات مميزة ووصف الملابس</label>
-          <textarea name="description" rows="2" required placeholder="أي علامة فارقة أو ملابس كان يرتديها..." class="w-full border rounded-xl px-3 py-2 text-sm"></textarea>
+          <label class="block text-xs font-bold text-slate-700 mb-1">كلمة المرور</label>
+          <input name="password" type="password" required placeholder="••••••" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
         </div>
-
-        <div>
-          <label class="block text-xs font-bold mb-1">صورة شخصية (اختياري)</label>
-          <input name="photo" type="file" accept="image/*" class="w-full text-xs border rounded-xl p-2" />
+        <div id="loginError" class="hidden text-xs text-red-700 bg-red-50 border border-red-200 rounded-xl p-2"></div>
+        <button type="submit" class="w-full btn-primary font-bold py-2.5 rounded-xl text-sm">دخول</button>
+        <div class="text-[11px] text-slate-500 bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+          حساب تجريبي جاهز: <span class="font-mono-code font-bold text-slate-700">user@athar.ps</span> / <span class="font-mono-code font-bold text-slate-700">user123</span>
         </div>
-
-        <button type="submit" class="w-full bg-[#0F4C5C] hover:bg-[#093440] text-white font-bold py-3 rounded-xl text-sm transition">
-          إرسال البلاغ وحفظه في قاعدة البيانات
-        </button>
       </form>
 
-      <!-- Reassurance & Psychological First-Aid Card after submit -->
-      <div id="reportSuccessBox" class="hidden mt-4 p-4 rounded-xl bg-emerald-50 border border-[#1B4332] space-y-2">
-        <div class="font-extrabold text-[#1B4332] text-base">تم تسجيل البلاغ بنجاح — قلوبنا معكم</div>
-        <p id="reportReassuranceText" class="text-sm text-gray-700 leading-relaxed"></p>
-        <div class="bg-white rounded-lg p-3 border border-emerald-200 text-xs space-y-1">
-          <div class="font-bold text-[#0F4C5C]">أرقام الدعم النفسي والطوارئ في غزة:</div>
-          <div>• إسعاف الهلال الأحمر الفلسطيني: <span class="font-mono-code font-bold">101</span></div>
-          <div>• الدفاع المدني والإنقاذ: <span class="font-mono-code font-bold">102</span></div>
-          <div>• خط الدعم النفسي والطوارئ العائلية: <span class="font-mono-code font-bold">1800-111-101</span></div>
-        </div>
-        <button id="resetReportFormBtn" type="button" class="text-xs font-bold text-[#0F4C5C] underline">إضافة بلاغ آخر</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL 2: Scan Found Document -->
-  <div id="docModal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl my-8">
-      <div class="flex items-center justify-between border-b pb-3 mb-4">
-        <h3 class="text-lg font-extrabold text-[#0F4C5C]">مسح وتسجيل وثيقة معثور عليها</h3>
-        <button type="button" data-close-modal="docModal" class="text-gray-500 hover:text-gray-800 text-xl font-bold">✕</button>
-      </div>
-
-      <form id="docForm" class="space-y-3">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-bold mb-1">نوع الوثيقة</label>
-            <select name="doc_type" required class="w-full border rounded-xl px-3 py-2 text-sm">
-              <option value="هوية فلسطينية">هوية فلسطينية</option>
-              <option value="جواز سفر">جواز سفر</option>
-              <option value="شهادة ميلاد">شهادة ميلاد</option>
-              <option value="بطاقة وكالة">بطاقة وكالة (أونروا)</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-bold mb-1">المحافظة</label>
-            <select name="governorate" required class="w-full border rounded-xl px-3 py-2 text-sm">
-              <option value="غزة">غزة</option>
-              <option value="شمال غزة">شمال غزة</option>
-              <option value="الوسطى">الوسطى</option>
-              <option value="خانيونس">خانيونس</option>
-              <option value="رفح">رفح</option>
-            </select>
-          </div>
-        </div>
-
+      <!-- Register Form -->
+      <form id="registerForm" class="hidden space-y-3">
         <div>
-          <label class="block text-xs font-bold mb-1">اسم صاحب الوثيقة</label>
-          <input name="holder_name" type="text" required placeholder="الاسم كما يظهر في الوثيقة" class="w-full border rounded-xl px-3 py-2 text-sm" />
+          <label class="block text-xs font-bold text-slate-700 mb-1">الاسم الكامل</label>
+          <input name="full_name" type="text" required placeholder="مثال: خالد محمد المصري" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
         </div>
-
         <div>
-          <label class="block text-xs font-bold mb-1">رقم الوثيقة (يُخفى تلقائياً عند العرض)</label>
-          <input id="docNumberInput" name="doc_number" type="text" required placeholder="مثال: 401234519" class="w-full border rounded-xl px-3 py-2 text-sm font-mono-code" />
-          <div class="text-xs text-gray-500 mt-1">معاينة الإخفاء التلقائي: <span id="maskedPreview" class="font-mono-code font-bold text-[#0F4C5C]">--</span></div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">البريد الإلكتروني أو رقم الهاتف</label>
+          <input name="email_or_phone" type="text" required placeholder="0599xxxxxx" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
         </div>
-
         <div>
-          <label class="block text-xs font-bold mb-1">مكان العثور على الوثيقة</label>
-          <input name="found_location" type="text" required placeholder="مثال: مركز إيواء دير البلح" class="w-full border rounded-xl px-3 py-2 text-sm" />
+          <label class="block text-xs font-bold text-slate-700 mb-1">كلمة المرور (4 أحرف فأكثر)</label>
+          <input name="password" type="password" minlength="4" required placeholder="••••••" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
         </div>
-
-        <div>
-          <label class="block text-xs font-bold mb-1">رقم أو نقطة الاستلام</label>
-          <input name="contact_info" type="text" required placeholder="مثال: 0599000111 - مكتب الأمانات" class="w-full border rounded-xl px-3 py-2 text-sm" />
-        </div>
-
-        <button type="submit" class="w-full bg-[#E09F3E] hover:bg-amber-600 text-white font-bold py-3 rounded-xl text-sm transition">
-          حفظ الوثيقة بعد التشفير
-        </button>
+        <div id="registerError" class="hidden text-xs text-red-700 bg-red-50 border border-red-200 rounded-xl p-2"></div>
+        <button type="submit" class="w-full btn-primary font-bold py-2.5 rounded-xl text-sm">إنشاء الحساب والدخول</button>
       </form>
     </div>
-  </div>
-
-  <!-- MODAL 3: Case Profile & Sighting Timeline -->
-  <div id="caseModal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-xl my-8">
-      <div class="flex items-center justify-between border-b pb-3 mb-4">
-        <h3 id="caseModalTitle" class="text-lg font-extrabold text-[#0F4C5C]">ملف الحالة والخط الزمني</h3>
-        <button type="button" data-close-modal="caseModal" class="text-gray-500 hover:text-gray-800 text-xl font-bold">✕</button>
-      </div>
-
-      <div id="caseModalBody" class="space-y-4"></div>
-
-      <div class="border-t pt-4 mt-5">
-        <h4 class="text-sm font-extrabold text-[#0F4C5C] mb-2">أضف تحديث مشاهدة أو معلومة جديدة</h4>
-        <form id="caseUpdateForm" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-          <input id="updateTextInput" type="text" required placeholder="تفاصيل المشاهدة..." class="sm:col-span-2 border rounded-xl px-3 py-2 text-sm" />
-          <input id="updateLocationInput" type="text" required placeholder="المكان..." class="border rounded-xl px-3 py-2 text-sm" />
-          <input id="updateReporterInput" type="text" required placeholder="اسمك / صفتك..." class="sm:col-span-2 border rounded-xl px-3 py-2 text-sm" />
-          <button type="submit" class="bg-[#0F4C5C] hover:bg-[#093440] text-white font-bold rounded-xl px-4 py-2 text-sm">
-            إضافة تحديث
-          </button>
-        </form>
-      </div>
-    </div>
-  </div>
-
-  <!-- 5. Floating Chatbot & Psychological First-Aid Widget -->
-  <div class="fixed bottom-5 left-5 z-40">
-    <div id="chatPopup" class="hidden mb-3 w-80 sm:w-96 bg-white rounded-2xl shadow-2xl border border-gray-200 overflow-hidden">
-      <div class="bg-[#0F4C5C] text-white px-4 py-3 flex items-center justify-between">
-        <div>
-          <div class="font-extrabold text-sm">مساعد أثر والدعم النفسي</div>
-          <div class="text-[11px] text-white/80">بحث سريع + إسعاف نفسي أولي</div>
-        </div>
-        <button id="closeChatBtn" type="button" class="text-white/80 hover:text-white font-bold text-lg">✕</button>
-      </div>
-
-      <!-- 4 Quick Psychological & Search Buttons -->
-      <div class="p-2.5 bg-[#F8F9FA] border-b border-gray-200 grid grid-cols-2 gap-1.5">
-        <button type="button" class="chat-quick-btn bg-white hover:bg-teal-50 border border-gray-200 text-[#0F4C5C] text-[11px] font-bold p-2 rounded-lg text-right transition">كيف أبحث عن مفقود؟</button>
-        <button type="button" class="chat-quick-btn bg-white hover:bg-teal-50 border border-gray-200 text-[#1B4332] text-[11px] font-bold p-2 rounded-lg text-right transition">خطوات تهدئة ودعم نفسي</button>
-        <button type="button" class="chat-quick-btn bg-white hover:bg-teal-50 border border-gray-200 text-[#0F4C5C] text-[11px] font-bold p-2 rounded-lg text-right transition">التعامل مع طفل تائه ومصدوم</button>
-        <button type="button" class="chat-quick-btn bg-white hover:bg-red-50 border border-gray-200 text-[#D62828] text-[11px] font-bold p-2 rounded-lg text-right transition">أرقام الطوارئ والدعم النفسي في غزة</button>
-      </div>
-
-      <div id="chatMessages" class="h-64 overflow-y-auto p-3 space-y-2.5 text-xs bg-white">
-        <div class="bg-[#F8F9FA] border border-gray-200 rounded-xl p-2.5 text-gray-800 leading-relaxed">
-          أهلاً بك في مساعد أثر. يمكنك الضغط على أحد الأزرار بالأعلى، أو كتابة اسم شخص للبحث المباشر في قاعدة البيانات.
-        </div>
-      </div>
-
-      <form id="chatForm" class="p-2.5 border-t border-gray-200 flex gap-2 bg-[#F8F9FA]">
-        <input id="chatInput" type="text" placeholder="اكتب اسماً للبحث أو سؤالاً..." class="flex-1 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#0F4C5C]" />
-        <button type="submit" class="bg-[#0F4C5C] hover:bg-[#093440] text-white font-bold px-3.5 py-2 rounded-xl text-xs">إرسال</button>
-      </form>
-    </div>
-
-    <button id="chatToggleBtn" type="button" class="bg-[#0F4C5C] hover:bg-[#093440] text-white font-bold px-4 py-3 rounded-full shadow-lg flex items-center gap-2 border-2 border-[#E09F3E] transition">
-      <span>💬</span>
-      <span class="text-xs sm:text-sm">مساعد أثر والدعم النفسي</span>
-    </button>
   </div>
 
   <script src="/app.js"></script>
